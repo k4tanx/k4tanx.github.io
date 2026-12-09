@@ -1,260 +1,172 @@
-/* ПЕРЕМЕННЫЕ ТЕМ */
-:root {
-  --bg-color: #0a0a0f;
-  --main-color: #00ffaa;
-  --accent-color: #00aaff;
-  --main-rgb: 0, 255, 170;
-  --accent-rgb: 0, 170, 255;
-}
-
-body.theme-red {
-  --bg-color: #0f0505;
-  --main-color: #ff3333;
-  --accent-color: #ff0055;
-  --main-rgb: 255, 51, 51;
-  --accent-rgb: 255, 0, 85;
-}
-
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-body {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-color);
-  /* ВОТ ЭТА СТРОКА ВОЗВРАЩАЕТ КАРТИНКУ: */
-  background-image: url('https://w.wallhaven.cc/full/rr/wallhaven-rryv1w.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  font-family: 'JetBrains Mono', monospace;
-  color: #fff;
+html, body {
+  height: 100%;
   overflow: hidden;
-  position: relative;
-  transition: background 0.5s ease;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #0b0b0e;
+  color: #e0e0e8;
 }
 
-/* Фоновое свечение */
-.bg-glow {
+#bg {
   position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(circle at 20% 30%, rgba(var(--main-rgb), 0.35), transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(var(--accent-rgb), 0.3), transparent 50%),
-    /* Вот этот цвет задает затемнение поверх картинки. 
-       При смене темы он тоже поменяется на красный! */
-    var(--bg-color); 
-  opacity: 0.75; /* Прозрачность затемнения, чтобы картинку было видно */
-  animation: pulse 6s ease-in-out infinite alternate;
-  pointer-events: none;
-  transition: background 0.5s ease;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
 }
 
-/* Карточка */
+body.no-webgl #bg {
+  display: none;
+}
+
+body.no-webgl {
+  background: radial-gradient(circle at 50% 50%, #1a1a20, #0a0a0d);
+}
+
+/* ---- Liquid Glass Card ---- */
 .card {
-  position: relative;
-  z-index: 2;
-  width: 340px;
-  padding: 32px 28px 28px;
-  background: rgba(20, 20, 28, 0.75);
-  border: 1px solid rgba(var(--main-rgb), 0.4);
-  border-radius: 20px;
-  backdrop-filter: blur(20px);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(90vw, 380px);
+  padding: 2.5rem 2rem;
+  border-radius: 2rem;
+  z-index: 10;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+
+  background: rgba(30, 30, 40, 0.35);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
-    0 0 40px rgba(var(--main-rgb), 0.25),
-    inset 0 0 30px rgba(var(--main-rgb), 0.05);
-  animation: fadeIn 0.8s ease;
-  transition: border 0.5s, box-shadow 0.5s;
+    0 25px 40px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px) scale(0.97); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+/* тонкая светлая рамка-градиент по краю */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.15),
+    transparent 40%,
+    transparent 60%,
+    rgba(255, 255, 255, 0.05)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
-.avatar { position: relative; width: 96px; height: 96px; margin: 0 auto 16px; }
-.avatar img {
-  width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
-  border: 2px solid rgba(var(--main-rgb), 0.7);
-  box-shadow: 0 0 25px rgba(var(--main-rgb), 0.6);
-  transition: 0.5s;
+/* медленно вращающийся блик */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    rgba(255, 255, 255, 0.06),
+    transparent,
+    transparent
+  );
+  animation: rotate 8s linear infinite;
+  pointer-events: none;
+  opacity: 0.4;
 }
 
-.status {
-  position: absolute; bottom: 4px; right: 4px; width: 18px; height: 18px;
-  background: #23a55a; border: 3px solid #14141c; border-radius: 50%;
-  box-shadow: 0 0 10px #23a55a;
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* Обертка для ника и кнопки */
-.nick-wrapper {
+@media (prefers-reduced-motion: reduce) {
+  .card::after {
+    animation: none;
+  }
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #3a3a45, #1e1e28);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 4px;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #c0c0d0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  margin-bottom: 0.5rem;
 }
 
-.nick {
-  font-size: 26px; font-weight: 800; letter-spacing: 2px;
-  background: linear-gradient(90deg, var(--main-color), var(--accent-color));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+h1 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #f0f0f8;
+  letter-spacing: -0.02em;
 }
 
-/* Маленькая кнопка смены темы */
-.theme-switch {
-  background: rgba(var(--main-rgb), 0.1);
-  border: 1px solid rgba(var(--main-rgb), 0.3);
-  color: var(--main-color);
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer;
-  transition: 0.3s;
+.handle {
+  font-size: 0.9rem;
+  color: #a0a0b0;
+  font-weight: 400;
 }
 
-.theme-switch:hover {
-  background: rgba(var(--main-rgb), 0.3);
-  box-shadow: 0 0 15px rgba(var(--main-rgb), 0.5);
-  transform: rotate(30deg) scale(1.1);
+.bio {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #b0b0c0;
+  max-width: 30ch;
+  margin: 0.5rem 0 1rem;
 }
 
-.theme-switch svg { width: 14px; height: 14px; }
-
-.tag { font-size: 12px; color: #6b7280; letter-spacing: 1px; }
-
-.divider {
-  height: 1px; margin: 20px 0;
-  background: linear-gradient(90deg, transparent, rgba(var(--main-rgb), 0.5), transparent);
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
 }
 
-.rows { display: flex; flex-direction: column; gap: 12px; }
-
-.row {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 14px; background: rgba(var(--main-rgb), 0.08);
-  border: 1px solid rgba(var(--main-rgb), 0.2); border-radius: 10px;
-  transition: 0.25s;
+.links a {
+  flex: 1 0 auto;
+  padding: 0.6rem 1rem;
+  border-radius: 2rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #d0d0e0;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.2s, border-color 0.2s;
+  text-align: center;
 }
 
-.row:hover {
-  background: rgba(var(--main-rgb), 0.18);
-  border-color: rgba(var(--main-rgb), 0.6);
-  transform: translateX(2px);
-}
-
-.label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--main-color); }
-.value { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 14px; font-weight: 700; color: #fff; }
-.flag { width: 16px; height: 11px; border-radius: 3px; flex-shrink: 0; overflow: hidden; box-shadow: 0 0 4px rgba(255, 255, 255, 0.2); }
-
-/* Кнопки */
-.btn {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; padding: 12px; margin-top: 10px;
-  font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 2px;
-  color: #fff; text-decoration: none;
-  background: linear-gradient(135deg, var(--main-color), var(--accent-color));
-  border-radius: 10px; transition: 0.25s;
-  box-shadow: 0 0 20px rgba(var(--main-rgb), 0.4);
-  border: none; cursor: pointer;
-}
-
-.btn:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.7); }
-.btn:active { transform: translateY(0); }
-
-.btn-game {
-  background: rgba(var(--main-rgb), 0.1);
-  border: 1px solid rgba(var(--main-rgb), 0.5);
-  color: var(--main-color); box-shadow: none;
-}
-.btn-game:hover {
-  background: rgba(var(--main-rgb), 0.2);
-  color: #fff; box-shadow: 0 0 20px rgba(var(--main-rgb), 0.4);
-}
-
-/* МОДАЛЬНОЕ ОКНО ИГР */
-.game-modal {
-  position: fixed; inset: 0; background: rgba(5, 5, 10, 0.85);
-  backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center;
-  z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s;
-}
-.game-modal.active { opacity: 1; pointer-events: all; }
-
-.game-content {
-  background: #14141c; border: 1px solid rgba(var(--main-rgb), 0.3);
-  border-radius: 16px; padding: 30px 24px 24px; width: 90%; max-width: 380px;
-  position: relative; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(var(--main-rgb), 0.1);
-  text-align: center; transform: translateX(40px);
-  transition: border 0.5s, box-shadow 0.5s;
-}
-
-.corner-decor { position: absolute; width: 15px; height: 15px; border: 2px solid var(--main-color); pointer-events: none; transition: 0.5s; }
-.corner-decor.tl { top: -1px; left: -1px; border-right: none; border-bottom: none; border-top-left-radius: 16px; }
-.corner-decor.tr { top: -1px; right: -1px; border-left: none; border-bottom: none; border-top-right-radius: 16px; }
-.corner-decor.bl { bottom: -1px; left: -1px; border-right: none; border-top: none; border-bottom-left-radius: 16px; }
-.corner-decor.br { bottom: -1px; right: -1px; border-left: none; border-top: none; border-bottom-right-radius: 16px; }
-
-.close-btn { position: absolute; top: 10px; right: 15px; background: none; border: none; color: #6b7280; font-size: 28px; cursor: pointer; transition: 0.2s; z-index: 10; }
-.close-btn:hover { color: var(--main-color); transform: scale(1.1); }
-
-.game-tabs { display: flex; gap: 10px; margin-bottom: 15px; margin-top: 10px; background: rgba(0,0,0,0.3); padding: 5px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
-.tab-btn {
-  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 10px; background: transparent; border: none; color: #6b7280;
-  font-family: inherit; font-weight: 700; font-size: 12px; border-radius: 8px;
-  cursor: pointer; transition: 0.3s; letter-spacing: 1px;
-}
-.tab-icon { font-size: 14px; }
-.tab-btn.active {
-  background: linear-gradient(135deg, rgba(var(--main-rgb), 0.15), rgba(var(--accent-rgb), 0.15));
-  color: var(--main-color); box-shadow: 0 4px 15px rgba(var(--main-rgb), 0.1);
-  text-shadow: 0 0 
-
-/* Подпись в правом нижнем углу */
-/* Подпись в правом нижнем углу экрана */
-.footer-credit {
-  position: fixed;
-  bottom: 10px;
-  right: 15px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--main-color);
-  text-shadow: 0 0 10px rgba(var(--main-rgb), 0.6);
-  
-  /* Добавляем полупрозрачный фон, чтобы читалось на любой картинке */
-  background: rgba(10, 10, 15, 0.6);
-  padding: 4px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(var(--main-rgb), 0.2);
-  backdrop-filter: blur(5px);
-  
-  opacity: 0.7;
-  transition: 0.3s ease;
-  z-index: 10;
-  pointer-events: none; 
-}
-
-/* При наведении подсвечиваем */
-.footer-credit:hover {
-  opacity: 1;
-  border-color: rgba(var(--main-rgb), 0.6);
-  box-shadow: 0 0 15px rgba(var(--main-rgb), 0.3);
-}
-
-/* На телефонах делаем еще меньше, чтобы не мешала */
-@media (max-width: 480px) {
-  .footer-credit {
-    bottom: 5px;
-    right: 5px;
-    font-size: 8px;
-    padding: 2px 5px;
-  }
+.links a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
 }
